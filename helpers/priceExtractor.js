@@ -4,64 +4,6 @@
 //  * @param {string} sku - Product SKU to search for
 //  * @returns {Promise<number|null>} The price or null if not found
 //  */
-// export async function extractPriceFromWebsite(page, sku) {
-//   try {
-//     // Search for the product by SKU
-//     // Adjust selectors based on actual website structure
-//     const searchInput = page.locator('input[type="search"], input[name="search"], input[placeholder*="search" i]');
-//     if (await searchInput.count() > 0) {
-//       await searchInput.fill(sku);
-//       await searchInput.press('Enter');
-//       await page.waitForTimeout(2000); // Wait for search results
-//     }
-
-//     // Try multiple common price selectors
-//     const priceSelectors = [
-//       '.price',
-//       '[class*="price"]',
-//       '[data-price]',
-//       '.product-price',
-//       '.price-current',
-//       '.price__current',
-//       '[itemprop="price"]',
-//       '.money',
-//     ];
-
-//     for (const selector of priceSelectors) {
-//       const priceElement = page.locator(selector).first();
-//       if (await priceElement.count() > 0) {
-//         const priceText = await priceElement.textContent();
-//         if (priceText) {
-//           // Extract numeric value from price string
-//           const price = parseFloat(priceText.replace(/[^0-9.-]/g, ''));
-//           if (!isNaN(price)) {
-//             return price;
-//           }
-//         }
-//       }
-//     }
-
-//     // Alternative: Look for price in product card or detail page
-//     const productCard = page.locator(`[data-sku="${sku}"], [data-product-sku="${sku}"]`).first();
-//     if (await productCard.count() > 0) {
-//       const priceElement = productCard.locator('.price, [class*="price"]').first();
-//       if (await priceElement.count() > 0) {
-//         const priceText = await priceElement.textContent();
-//         if (priceText) {
-//           const price = parseFloat(priceText.replace(/[^0-9.-]/g, ''));
-//           if (!isNaN(price)) {
-//             return price;
-//           }
-//         }
-//       }
-//     }
-
-//     return null;
-//   } catch (error) {
-//     console.error(`Error extracting price for SKU ${sku}:`, error);
-//     return null;
-//   }
-// }
 
 /**
  * Build product URL from base URL, locale, product name, and SKU
@@ -109,8 +51,7 @@ export async function navigateToProduct(page, baseUrl, locale, productName, sku)
     
     // Check if we're on a product page (wait a bit for page to load)
     //await page.waitForTimeout(1000);
-    //await page.waitForSelector('h5.price-item.price-item--regular.product-price');
-    await page.locator('h5.price-item.price-item--regular.product-price').waitFor({ state: 'visible' });
+    await page.waitForSelector('h5.price-item.price-item--regular.product-price');
     
     // Check if page loaded successfully (not 404)
     const currentUrl = page.url();
@@ -140,13 +81,9 @@ export async function getPriceFromProductPage(page) {
     for (const selector of priceSelectors) {
       const priceElement = await page.locator(selector).first();
       if (await priceElement.count() > 0) {
-        const priceText = await priceElement.textContent();
-        console.log(priceText.replace(',', '.'));
-        console.log(priceText.replace(/[^0-9.-]/g, ''));
+        let priceText = await priceElement.textContent();
         if (priceText) {
-          if(priceText.includes(' ')){
-            priceText = priceText.split(' ').slice(1).join(' ');
-          }
+          priceText = priceText.replace(/^[^\d]+/, '');
           const price = parseFloat(priceText.replace(',', '.').replace(/[^0-9.-]/g, ''));
           if (!isNaN(price)) {
             return price;

@@ -127,7 +127,7 @@ export async function getPriceFromSheet(priceColumnName, sku, filePath = null) {
       const row = Object.values(rows[i]);
       const rowValues = row.map(cell => String(cell || '').trim().toLowerCase());
       const skuFound = rowValues.includes(String(sheetConfig.productSKUColumn).toLowerCase());
-      const priceFound = rowValues.includes(String(priceColumnName).toLowerCase());
+      const priceFound = rowValues.includes(String(priceColumnName).trim().toLowerCase());
       
       if (skuFound && priceFound) {
         headerRowIndex = i;
@@ -143,7 +143,7 @@ export async function getPriceFromSheet(priceColumnName, sku, filePath = null) {
     // Find column indices (case-insensitive search)
     const headerRowLower = headerRow.map(cell => String(cell || '').trim().toLowerCase());
     const skuIndex = headerRowLower.indexOf(String(sheetConfig.productSKUColumn).toLowerCase());
-    const priceIndex = headerRowLower.indexOf(String(priceColumnName).toLowerCase());
+    const priceIndex = headerRowLower.findIndex(header => header.includes(String(priceColumnName).trim().toLowerCase()));
     
     if (skuIndex === -1 || priceIndex === -1) {
       return null;

@@ -36,27 +36,6 @@ export async function validateCountryPrices(page, countryCode, countryInfo) {
         product.sku
       );
 
-      if (sheetPrice === null) {
-        skippedProducts.push({
-          sku: product.sku,
-          name: product.name,
-          reason: `Price not found in sheet column "${countryInfo.priceColumnName}"`,
-        });
-        console.log(`⚠️  [${countryCode.toUpperCase()}] SKU ${product.sku}: Price not found in sheet`);
-        continue;
-      }
-
-      // Navigate to product page using product name and SKU
-      if (!product.name || !product.name.trim()) {
-        skippedProducts.push({
-          sku: product.sku,
-          name: product.name,
-          reason: 'Product name is missing, cannot build URL',
-        });
-        console.log(`⚠️  [${countryCode.toUpperCase()}] SKU ${product.sku}: Product name is missing`);
-        continue;
-      }
-
       const navigated = await navigateToProduct(
         page,
         countryInfo.url,
@@ -68,24 +47,6 @@ export async function validateCountryPrices(page, countryCode, countryInfo) {
       let websitePrice = null;
       if (navigated) {
         websitePrice = await getPriceFromProductPage(page);
-      } else {
-        skippedProducts.push({
-          sku: product.sku,
-          name: product.name,
-          reason: 'Failed to navigate to product page',
-        });
-        console.log(`⚠️  [${countryCode.toUpperCase()}] SKU ${product.sku}: Failed to navigate to product page`);
-        continue;
-      }
-
-      if (websitePrice === null) {
-        skippedProducts.push({
-          sku: product.sku,
-          name: product.name,
-          reason: 'Price not found on website',
-        });
-        console.log(`⚠️  [${countryCode.toUpperCase()}] SKU ${product.sku}: Price not found on website`);
-        continue;
       }
 
       // Compare prices (exact match required)

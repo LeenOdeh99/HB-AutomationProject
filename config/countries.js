@@ -46,7 +46,7 @@ export const countryConfig = {
   'me': {
     url: 'https://hudabeauty.com/en-me?preview_theme_id=183236985110',
     locale: 'en-me',
-    priceColumnName: '"ME $ (ROW) USD Conversion Excl VAT"'
+    priceColumnName: 'ME $ (ROW) USD Conversion\r\nExcl VAT '
   },
   'fi': {
     url: 'https://hudabeauty.com/en-fi?preview_theme_id=183236985110',
